@@ -53,6 +53,13 @@ to RDR.
 
 ## Data roles and frozen evaluator selection
 
+We downloaded the American Gut OTU table, tree and metadata on 4 October 2025
+(US Eastern time). The dated [ag-2017-12-04 snapshot](https://ftp.microbio.me/AmericanGut/ag-2017-12-04/)
+reproduces the original abundance and metadata tables. The [public preprocessing
+instructions](../experiments/AGP/README_RDR.md#rebuild-the-real-agp-inputs-from-public-data)
+also reproduce the real selection and final arrays. The fitted generator and
+evaluator outputs depend on additional archived inputs.
+
 Every generator is assessed against the same **2,002 real observations**,
 with **2,089 generated observations per method**. Each pair has a completed
 80-fit loss/slope search, five selected final initializations, and five

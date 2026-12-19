@@ -16,6 +16,8 @@ import tarfile
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_OUTPUT = ROOT / 'results/CelebA'
 DEFAULT_POLICY = Path(__file__).with_name('paper_files.json')
+SUPPLEMENT = 'publication_figures_synthetic_only'
+SUPPLEMENT_SHA256 = '1c37e1824618520d67990475edbd37da68ea9dd6cc9ff9f909c3a81108296a6f'
 
 
 def sha(path):
@@ -85,6 +87,23 @@ def build(base, output, policy=DEFAULT_POLICY):
     verify(output, policy)
 
 
+def verify_supplement(output):
+    """Check the later synthetic-only gallery without changing the original export."""
+    folder = output / SUPPLEMENT
+    receipt = folder / 'verification.json'
+    require(receipt.is_file() and sha(receipt) == SUPPLEMENT_SHA256,
+            'Missing or changed synthetic gallery verification record')
+    record = read(receipt)
+    reference = output / 'publication_figures_20261003_v2' / 'COMPLETE.json'
+    require(sha(reference) == record['reference_seal_sha256'],
+            'Synthetic gallery does not match the original publication figures')
+    for name, digest in record['files_sha256'].items():
+        path = folder / name
+        require(path.is_file() and sha(path) == digest, f'Missing or changed synthetic gallery file: {name}')
+    names = set(record['files_sha256']) | {'README.md', 'verification.json'}
+    return {f'{SUPPLEMENT}/{name}' for name in names}
+
+
 def verify(output, policy=DEFAULT_POLICY):
     manifest = read(output / 'manifest.json')
     require(sha(output / 'manifest.json') == (output / 'manifest.sha256').read_text().strip(),
@@ -105,8 +124,13 @@ def verify(output, policy=DEFAULT_POLICY):
     actual = {str(p.relative_to(output)) for p in output.glob('*/*') if p.is_file()}
     actual.update(str(p.relative_to(output)) for d in output.iterdir() if d.is_dir()
                   for p in d.rglob('*') if p.is_file())
-    require(actual == documented, 'Unlisted or missing run artifacts: ' +
-            str(sorted(actual.symmetric_difference(documented))))
+    # Standalone builds contain the original manifest alone. The checked-out
+    # package also includes a separately sealed supplement for Figures 7 and S5.
+    expected = documented
+    if (output / SUPPLEMENT).exists() or output.resolve() == DEFAULT_OUTPUT.resolve():
+        expected = documented | verify_supplement(output)
+    require(actual == expected, 'Unlisted or missing run artifacts: ' +
+            str(sorted(actual.symmetric_difference(expected))))
     png = {str(Path(n).with_suffix('')) for n in documented if n.endswith('.png')}
     pdf = {str(Path(n).with_suffix('')) for n in documented if n.endswith('.pdf')}
     require(png == pdf and len(png) == manifest['figure_pairs'] == 32,
@@ -114,6 +138,8 @@ def verify(output, policy=DEFAULT_POLICY):
     size = sum(r['bytes'] for r in manifest['files'].values()) / 1024**2
     print(f'Verified {len(documented)} artifacts ({size:.2f} MiB), 32 final PNG/PDF pairs; '
           'main 20/20, null 25/25, selection 319/320 (one recorded failure).')
+    if expected != documented:
+        print('Verified the synthetic gallery for Figures 7 and S5 (4 PNG/PDF pairs and 2 tables).')
 
 
 if __name__ == '__main__':

@@ -5,6 +5,70 @@ NADE masks + ICFM, MIDASim masks + ICFM, and full MIDASim. This guide covers
 the source and artifacts supporting those comparisons. The published results
 reuse completed generator and RDR fits; publication did not rerun training.
 
+## Rebuild the real AGP inputs from public data
+
+The original preprocessing run downloaded `03-otus.zip` and `04-meta.zip`
+on 4 October 2025 (US Eastern time). The matching public snapshot is
+[ag-2017-12-04](https://ftp.microbio.me/AmericanGut/ag-2017-12-04/).
+The date in this directory name identifies the snapshot. The server lists
+8 January 2018 as the modification date of the two ZIPs.
+
+Run these commands from the repository root on Linux with Python 3.9.25.
+Use a private working directory outside the checkout. The downloaded metadata
+include participant information. The preprocessing environment is separate
+from the one used to fit the evaluators.
+
+```bash
+work=$(mktemp -d)
+python3 -m venv "$work/env"
+"$work/env/bin/python" -m pip install -r experiments/AGP/requirements-preprocessing.txt
+"$work/env/bin/python" -B experiments/AGP/AGP1_data_preprocessing.py \
+  --output "$work/inputs"
+"$work/env/bin/python" -B -m experiments.AGP.real_splits \
+  --data-root "$work/inputs" --output "$work/real"
+```
+
+The [preprocessing script](AGP1_data_preprocessing.py) reads only the
+required members over HTTPS and checks each SHA-256 before parsing.
+For offline input, add `--archive-dir /path/to/zips` to the first script.
+The directory must contain both ZIPs from the dated snapshot.
+
+| Archive | Member |
+| --- | --- |
+| [03-otus.zip](https://ftp.microbio.me/AmericanGut/ag-2017-12-04/03-otus.zip) | `03-otus/100nt/gg-13_8-97-percent/otu_table.biom` and `97_otus.tree` in the same directory |
+| [04-meta.zip](https://ftp.microbio.me/AmericanGut/ag-2017-12-04/04-meta.zip) | `04-meta/ag-cleaned.txt` |
+
+The preprocessing command rebuilds the original tables for 13,054 samples and
+614 taxa. It checks the SHA-256 of the abundance table, full metadata and
+two raw abundance splits against the study records. The original generator
+split has 10,443 training and 2,611 held-out samples. The two legacy
+`yx2_metadata_train.csv` and `yx2_metadata_test.csv` files follow the original
+metadata order, which differs from the abundance order. Use the full metadata
+and join on `#SampleID` for analysis.
+
+The [split command](real_splits.py) performs this join, excludes the 609
+held-out samples whose subjects appeared in generator training, and checks
+all seven real arrays against the original SHA-256 hashes, including their
+row order. It needs no generated observations, subject manifests or checkpoints.
+
+| Output directory | Real sample counts |
+| --- | --- |
+| `$work/real/selection` | 7,310 training, 1,044 stopping, 1,045 calibration, 1,044 evaluation |
+| `$work/real/final` | 9,162 training, 1,281 stopping, 2,002 test |
+
+In the preprocessing environment above, all eleven historical preprocessing
+files and all seven split arrays matched the archived files byte for byte.
+The earlier NumPy 1.26.4 environment used for model evaluation produced
+different serialization for the taxon names and small floating-point
+differences in the log tree coordinates. Use the separate preprocessing
+requirements when rebuilding those auxiliary files.
+
+Both commands require fresh output directories. They reconstruct the real
+inputs. Replaying the published four-generator comparison also requires the
+frozen generated samples, fitted models, predictions and run records below.
+The public [artifact checks](#check-the-public-artifacts-without-private-data)
+can run independently of both the downloads and the private archive.
+
 ## Environments and private inputs
 
 Run commands from the repository root, inside suitable compute allocations.

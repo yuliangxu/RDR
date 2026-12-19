@@ -1,0 +1,10 @@
+# Standalone public AGP preprocessing and real splits, tested with Python 3.9.25.
+numpy==2.0.2
+scipy==1.13.1
+pandas==2.2.3
+scikit-learn==1.6.1
+biom-format==2.1.17
+h5py==3.13.0
+DendroPy==5.0.8
+fsspec[http]==2025.3.0
+aiohttp==3.13.5

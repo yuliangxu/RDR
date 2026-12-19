@@ -1,7 +1,8 @@
 # Relative Density Ratio (RDR)
 
-Research code for *Distributional Evaluation of Generative Models via Relative
-Density Ratio*. For densities p and q, the midpoint relative density ratio is
+Research code for [*Observation-level Evaluation of Generative Models via the
+Relative Density Ratio*](https://arxiv.org/abs/2510.25507v3).
+For densities p and q, the midpoint relative density ratio is
 $r_0(x)=2p(x)/(p(x)+q(x))$ wherever $p(x)+q(x)>0$.
 
 The simulation studies are complete, with reproducible code, a toy notebook,
@@ -10,7 +11,7 @@ its DCGAN loss and sigmoid-slope selection study is complete. CelebA's expanded
 selected-model assessment and five-family null study are complete, with
 [paper results and figures](results/CelebA/README.md) retained in the repository.
 Its selection grid records one numerical failure (319/320 fits completed).
-AGP is still being selected and organized for the paper release.
+The American Gut Project (AGP) case study compares four microbial generators.
 
 ## Experiment summaries
 
@@ -19,7 +20,18 @@ AGP is still being selected and organized for the paper release.
 | Simulations | [Simulations](docs/simulations.md) | `experiments/simulations/` |
 | MNIST | [MNIST](docs/MNIST.md) | `experiments/MNIST/` |
 | CelebA | [CelebA](docs/CelebA.md) | `experiments/CelebA/` |
-| American Gut Project | [AGP](docs/AGP.md) | `experiments/AGP/` |
+| American Gut Project | [AGP paper results](docs/AGP_RDR.md) | `experiments/AGP/` |
+
+## Reproducing the two applications
+
+| Application | Public checkout and public inputs | Additional inputs for full replay |
+| --- | --- | --- |
+| American Gut | [Rebuild the real inputs and seven split arrays](experiments/AGP/README_RDR.md#rebuild-the-real-agp-inputs-from-public-data) from the [ag-2017-12-04 snapshot](https://ftp.microbio.me/AmericanGut/ag-2017-12-04/) and [verify published artifacts](experiments/AGP/README_RDR.md#check-the-public-artifacts-without-private-data). | [Generated samples, checkpoint files, predictions and run records](experiments/AGP/README_RDR.md#environments-and-private-inputs). |
+| CelebA | [Verify the results and redraw Figures 7 and S5](docs/CelebA_inputs.md) using saved rankings and figure assets. | [Research partitions, image pools, feature arrays, predictions and checkpoints](docs/CelebA_inputs.md#inputs-for-additional-analyses). |
+
+The linked guides distinguish checks of saved results from model fitting.
+Paths under `/cwork` and `/hpc` identify files on the original research cluster.
+The repository does not distribute the full input archives.
 
 ## Repository conventions
 
@@ -135,7 +147,9 @@ The historical [requirements file](requirements.txt) contains conflicting pins,
 including two PyYAML versions. Simulations have their own
 [tested dependency versions](experiments/simulations/requirements.txt), and
 MNIST has its own [environment recipe](experiments/MNIST/requirements.txt).
-The remaining datasets still need environment recipes for the public release.
+The [AGP preprocessing environment](experiments/AGP/requirements-preprocessing.txt)
+and [CelebA redraw environment](docs/CelebA_inputs.md#redraw-figures-7-and-s5)
+cover the public steps listed above. Generator fitting requires additional dependencies.
 
 For each selected workflow, migrate dependencies, imports, launchers,
 configuration paths, and archived-source lists together. Preserve objectives,

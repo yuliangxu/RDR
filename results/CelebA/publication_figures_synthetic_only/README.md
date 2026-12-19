@@ -15,7 +15,7 @@
 
 ## Reproduce
 
-Run from the repository root, with NumPy, Matplotlib and PyMuPDF 1.26.5 installed. Choose a new output directory.
+Run from the repository root, with NumPy, Matplotlib and PyMuPDF 1.26.5 installed. Choose a new output directory. The [CelebA input guide](../../../docs/CelebA_inputs.md) gives tested dependency versions, verification commands and the additional inputs required for scoring.
 
 ```bash
 python3 -m experiments.CelebA.synthetic_ranked_figures \
@@ -32,10 +32,10 @@ The [selection manifest](selected_images.csv) preserves all 480 display entries 
 
 ## Existing public links showing real portraits
 
-The following galleries on `updated` still link to the original two-row ranked panels, which include real portraits in the top row.
+The following galleries link to the original two-row ranked panels, which include real portraits in the top row.
 
-- [CelebA report, image gallery and links](https://github.com/yuliangxu/RDR/blob/updated/docs/CelebA.md#L162-L175)
-- [Merged-test report, ranked gallery](https://github.com/yuliangxu/RDR/blob/updated/results/CelebA/merged_test_20261003/RESULTS.md#L36-L46) and [figure-file list](https://github.com/yuliangxu/RDR/blob/updated/results/CelebA/merged_test_20261003/RESULTS.md#L60-L67)
-- [Original publication gallery, four PNG and PDF pairs](https://github.com/yuliangxu/RDR/blob/updated/results/CelebA/publication_figures_20261003_v2/FIGURES.md#L27-L37)
+- [CelebA report, image gallery and links](../../../docs/CelebA.md#selected-model-ci-plots-and-compact-sample-images)
+- [Merged-test report, ranked gallery](../merged_test_20261003/RESULTS.md#publication-image-panels) and [figure-file list](../merged_test_20261003/RESULTS.md#all-figures)
+- [Original publication gallery, four PNG and PDF pairs](../publication_figures_20261003_v2/FIGURES.md#compact-image-samples)
 
 The separate all-bin diagnostic PDFs listed alongside the ranked panels in the CelebA and merged-test reports also include real portraits.
